@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autodesk - Share Data</title>
+</head>
+<body>
+    <h1>Autodesk Share Data</h1>
+    <div>
+        <p>Entity Name: <span id="share-entity-name">Autodesk</span></p>
+        <p>Max Shares: <span id="share-max-value">10000</span> in <span id="share-max-fy">2021</span></p>
+        <p>Min Shares: <span id="share-min-value">5000</span> in <span id="share-min-fy">2022</span></p>
+    </div>
+    <script>
+        // Fetch function to handle CIK parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const cik = urlParams.get('CIK');
+        if (cik && cik.length === 10) {
+            fetch(`https://data.sec.gov/api/xbrl/companyconcept/CIK${cik}/dei/EntityCommonStockSharesOutstanding.json`, {
+                headers: { 'User-Agent': 'Your User Agent' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Process the data and update the DOM
+                const entityName = data.entityName;
+                const shares = data.units.shares.filter(entry => entry.fy > '2020' && typeof entry.val === 'number');
+                const max = shares.reduce((prev, current) => (prev.val > current.val) ? prev : current);
+                const min = shares.reduce((prev, current) => (prev.val < current.val) ? prev : current);
+                document.getElementById('share-entity-name').innerText = entityName;
+                document.getElementById('share-max-value').innerText = max.val;
+                document.getElementById('share-max-fy').innerText = max.fy;
+                document.getElementById('share-min-value').innerText = min.val;
+                document.getElementById('share-min-fy').innerText = min.fy;
+            });
+        }
+    </script>
+</body>
+</html>
